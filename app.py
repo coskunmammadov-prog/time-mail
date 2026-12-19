@@ -10,11 +10,10 @@ from flask_cors import CORS
 from apscheduler.schedulers.background import BackgroundScheduler
 
 # ==========================================================
-# GMAIL AYARLARI (Öz məlumatlarınızla əvəz edin)
+# GMAIL AYARLARI (Render -> Environment bölməsindən oxunur)
 # ==========================================================
-GMAIL_USER = os.getenv("GMAIL_USER", "sizin.email@gmail.com")
-# Adi Gmail şifrəniz deyil, 16 simvollu "App Password" (Tətbiq şifrəsi) yazılmalıdır
-GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "xxxx xxxx xxxx xxxx")
+GMAIL_USER = os.getenv("GMAIL_USER", "")
+GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
 
 DB_NAME = "letters.db"
 app = Flask(__name__, static_folder=".")
@@ -47,6 +46,9 @@ def init_db():
 # GMAIL GÖNDƏRMƏ FUNKSİYASI
 # ==========================================================
 def send_gmail(to_email, to_name, title, body, created_at, open_date):
+    if not GMAIL_USER or not GMAIL_APP_PASSWORD:
+        raise ValueError("GMAIL_USER və ya GMAIL_APP_PASSWORD təyin edilməyib!")
+
     msg = MIMEMultipart("alternative")
     msg["Subject"] = f"Time Capsule Opened: {title}"
     msg["From"] = f"Time Capsule <{GMAIL_USER}>"
@@ -82,7 +84,7 @@ def send_gmail(to_email, to_name, title, body, created_at, open_date):
 
 
 # ==========================================================
-# ARXA PLAN YOXLAYICISI (Vaxtı çatan məktubları göndərir)
+# ARXA PLAN YOXLAYICISI
 # ==========================================================
 def check_and_send_due_letters():
     today_str = date.today().isoformat()
@@ -117,7 +119,7 @@ def serve_index():
 
 @app.route("/api/letters", methods=["POST"])
 def create_letter():
-    data = request.get_json()
+    data = request.get_json() or {}
     name = data.get("name", "").strip()
     email = data.get("email", "").strip()
     title = data.get("title", "").strip()
@@ -170,13 +172,13 @@ def list_letters():
     return jsonify(letters)
 
 
+# Gunicorn ilə işə düşəndə də baza və scheduler işləsin:
+init_db()
+scheduler = BackgroundScheduler()
+scheduler.add_job(func=check_and_send_due_letters, trigger="interval", minutes=1)
+scheduler.start()
+
 if __name__ == "__main__":
-    init_db()
-
-    scheduler = BackgroundScheduler()
-    scheduler.add_job(func=check_and_send_due_letters, trigger="interval", minutes=1)
-    scheduler.start()
-
     print("Server işə düşdü: http://127.0.0.1:5000")
     try:
         app.run(debug=False, host="0.0.0.0", port=5000)
