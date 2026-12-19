@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Capsule | Letter to the Future</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #fffdf9;
+      --text: #1f2421;
+      --muted: #656d68;
+      --accent: #2c4a3e;
+      --accent-hover: #1e352c;
+      --gold: #b88b4a;
+      --border: #e4ded3;
+      --success-bg: #edf5f0;
+      --success-text: #1e4d34;
+      --error-bg: #fdf0ef;
+      --error-text: #8c2d25;
+      --shadow: 0 20px 50px rgba(31, 36, 33, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at top right, #ebe5d8 0%, transparent 45%),
+                        radial-gradient(circle at bottom left, #e6ede9 0%, transparent 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Header & Language Switcher */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .brand span.dot {
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .lang-switcher {
+      display: flex;
+      background: rgba(255, 253, 249, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* Letter Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(24px, 5vw, 44px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent));
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .form-grid .form-group {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea {
+      min-height: 210px;
+      resize: vertical;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem;
+      line-height: 1.75;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(44, 74, 62, 0.12);
+    }
+
+    /* Quick Date Buttons */
+    .quick-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--text);
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    .status-msg {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #c5e1cf;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f0cbc8;
+    }
+
+    /* Saved Capsules Section */
+    .capsules-section {
+      margin-top: 44px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .capsules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .capsule-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .capsule-info h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .capsule-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge.locked {
+      background: #f3ece0;
+      color: #8a6128;
+    }
+
+    .badge.unlocked {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .capsule-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-small {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-small.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 28px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Modal for Opened Letter */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 36, 33, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 600px;
+      width: 100%;
+      padding: 36px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+      position: relative;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      border: none;
+      background: transparent;
+      font-size: 1.5rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .letter-paper {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      margin: 20px 0;
+      padding: 20px;
+      background: #faf7f0;
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="dot"></span>
+        <span data-i18n="brand">TimeCapsule</span>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="az">AZ</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Write a Letter to the Future</h1>
+      <p data-i18n="heroSubtitle">Capture your thoughts today, seal them with an opening date, and receive your message via Gmail when the moment arrives.</p>
+    </section>
+
+    <main class="card">
+      <form id="letterForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="senderName" data-i18n="labelName">Your Name</label>
+            <input type="text" id="senderName" required data-i18n-placeholder="phName" placeholder="e.g. Alex" />
+          </div>
+          <div class="form-group">
+            <label for="recipientEmail" data-i18n="labelEmail">Gmail Address (for delivery)</label>
+            <input type="email" id="recipientEmail" required data-i18n-placeholder="phEmail" placeholder="you@gmail.com" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="letterTitle" data-i18n="labelTitle">Letter Subject</label>
+          <input type="text" id="letterTitle" required data-i18n-placeholder="phTitle" placeholder="A note to my future self..." />
+        </div>
+
+        <div class="form-group">
+          <label for="letterBody" data-i18n="labelBody">Your Message</label>
+          <textarea id="letterBody" required data-i18n-placeholder="phBody" placeholder="Dear Future Me, ..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="openDate" data-i18n="labelDate">Opening Date</label>
+          <input type="date" id="openDate" required />
+          <div class="quick-dates">
+            <button type="button" class="chip" data-days="1" data-i18n="q1Day">+1 Day</button>
+            <button type="button" class="chip" data-days="30" data-i18n="q1Month">+1 Month</button>
+            <button type="button" class="chip" data-days="180" data-i18n="q6Months">+6 Months</button>
+            <button type="button" class="chip" data-days="365" data-i18n="q1Year">+1 Year</button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" data-i18n="btnSeal">Seal & Schedule Letter</button>
+        <div id="statusMsg" class="status-msg"></div>
+      </form>
+    </main>
+
+    <section class="capsules-section">
+      <h2 class="section-title" data-i18n="savedTitle">Your Sealed Letters</h2>
+      <div id="capsulesList" class="capsules-list"></div>
+    </section>
+
+    <footer data-i18n="footerText">
+      Letters stay sealed locally in your browser. When an opening date arrives, a Gmail notification is triggered via EmailJS.
+    </footer>
+  </div>
+
+  <!-- Letter Reading Modal -->
+  <div id="letterModal" class="modal-overlay">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <h2 id="modalTitle" style="font-family: 'Playfair Display', serif;"></h2>
+      <p id="modalMeta" class="capsule-meta" style="margin-top: 4px;"></p>
+      <div id="modalBody" class="letter-paper"></div>
+      <button type="button" class="btn-small primary" id="btnSendAgain" data-i18n="btnResend">Send to Gmail</button>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // EMAILJS CONFIGURATION (Replace with your own keys from emailjs.com)
+    // =====================================================================
+    const EMAILJS_CONFIG = {
+      PUBLIC_KEY: "YOUR_PUBLIC_KEY",
+      SERVICE_ID: "YOUR_SERVICE_ID",
+      TEMPLATE_ID: "YOUR_TEMPLATE_ID"
+    };
+
+    const isEmailConfigured =
+      EMAILJS_CONFIG.PUBLIC_KEY !== "YOUR_PUBLIC_KEY" &&
+      EMAILJS_CONFIG.SERVICE_ID !== "YOUR_SERVICE_ID" &&
+      EMAILJS_CONFIG.TEMPLATE_ID !== "YOUR_TEMPLATE_ID";
+
+    if (isEmailConfigured && window.emailjs) {
+      emailjs.init({ publicKey: EMAILJS_CONFIG.PUBLIC_KEY });
+    }
+
+    // =====================================================================
+    // TRANSLATIONS (Default: English 'en')
+    // =====================================================================
+    const translations = {
+      en: {
+        brand: "TimeCapsule",
+        heroTitle: "Write a Letter to the Future",
+        heroSubtitle: "Capture your thoughts today, seal them with an opening date, and receive your message via Gmail when the moment arrives.",
+        labelName: "Your Name",
+        phName: "e.g. Alex",
+        labelEmail: "Gmail Address (for delivery)",
+        phEmail: "you@gmail.com",
+        labelTitle: "Letter Subject",
+        phTitle: "A note to my future self...",
+        labelBody: "Your Message",
+        phBody: "Dear Future Me,\n\nI hope life is treating you kindly...",
+        labelDate: "Opening Date",
+        q1Day: "+1 Day",
+        q1Month: "+1 Month",
+        q6Months: "+6 Months",
+        q1Year: "+1 Year",
+        btnSeal: "Seal & Schedule Letter",
+        savedTitle: "Your Sealed Letters",
+        emptyState: "You haven't sealed any letters yet. Write your first one above!",
+        statusSealed: "Your letter has been sealed until {date}. We'll notify {email} when it opens!",
+        statusEmailSent: "A letter opened today and a Gmail notification was sent to {email}.",
+        statusDemoNote: "(Demo mode: Connect your EmailJS keys in the code to enable live Gmail sending.)",
+        badgeLocked: "Sealed",
+        badgeUnlocked: "Ready to Open",
+        btnOpen: "Open Letter",
+        btnDelete: "Delete",
+        btnResend: "Send Copy to Gmail",
+        opensOn: "Opens on",
+        writtenOn: "Written on",
+        footerText: "Letters stay sealed locally in your browser. When an opening date arrives, a Gmail notification is triggered via EmailJS."
+      },
+      az: {
+        brand: "ZamanKapsulu",
+        heroTitle: "Gələcəyə Məktub Yaz",
+        heroSubtitle: "Bu günkü düşüncələrini qeyd et, açılma tarixi təyin et və vaxtı çatanda məktubunu Gmail vasitəsilə qəbul et.",
+        labelName: "Adınız",
+        phName: "məs. Coşqun",
+        labelEmail: "Gmail Ünvanı (bildiriş üçün)",
+        phEmail: "siz@gmail.com",
+        labelTitle: "Məktubun Mövzusu",
+        phTitle: "Gələcəkdəki özümə qeyd...",
+        labelBody: "Mesajınız",
+        phBody: "Əziz gələcək mən,\n\nÜmid edirəm hər şey yaxşıdır...",
+        labelDate: "Açılma Tarixi",
+        q1Day: "+1 Gün",
+        q1Month: "+1 Ay",
+        q6Months: "+6 Ay",
+        q1Year: "+1 İl",
+        btnSeal: "Məktubu Möhürlə və Planla",
+        savedTitle: "Möhürlənmiş Məktublarınız",
+        emptyState: "Hələ heç bir məktub möhürləməmisiniz. İlk məktubunuzu yuxarıda yazın!",
+        statusSealed: "Məktubunuz {date} tarixinə qədər möhürləndi. Açıldıqda {email} ünvanına bildiriş göndəriləcək!",
+        statusEmailSent: "Bu gün bir məktub açıldı və {email} ünvanına Gmail bildirişi göndərildi.",
+        statusDemoNote: "(Demo rejimi: Real Gmail göndərmək üçün kodda EmailJS açarlarınızı əlavə edin.)",
+        badgeLocked: "Möhürlüdür",
+        badgeUnlocked: "Açılmağa Hazırdır",
+        btnOpen: "Məktubu Aç",
+        btnDelete: "Sil",
+        btnResend: "Gmail-ə Göndər",
+        opensOn: "Açılma tarixi:",
+        writtenOn: "Yazılma tarixi:",
+        footerText: "Məktublar brauzerinizdə möhürlü saxlanılır. Açılma tarixi çatanda EmailJS ilə Gmail bildirişi göndərilir."
+      },
+      ru: {
+        brand: "КапсулаВремени",
+        heroTitle: "Напишите письмо в будущее",
+        heroSubtitle: "Сохраните свои мысли сегодня, задайте дату открытия и получите сообщение на Gmail, когда придёт время.",
+        labelName: "Ваше имя",
+        phName: "например, Алексей",
+        labelEmail: "Адрес Gmail (для уведомления)",
+        phEmail: "you@gmail.com",
+        labelTitle: "Тема письма",
+        phTitle: "Записка себе в будущее...",
+        labelBody: "Ваше сообщение",
+        phBody: "Дорогой будущий я,\n\nНадеюсь, у тебя всё хорошо...",
+        labelDate: "Дата открытия",
+        q1Day: "+1 день",
+        q1Month: "+1 месяц",
+        q6Months: "+6 месяцев",
+        q1Year: "+1 год",
+        btnSeal: "Запечатать и запланировать",
+        savedTitle: "Ваши запечатанные письма",
+        emptyState: "Вы ещё не запечатали ни одного письма. Напишите первое выше!",
+        statusSealed: "Ваше письмо запечатано до {date}. Мы уведомим {email}, когда оно откроется!",
+        statusEmailSent: "Сегодня открылось письмо, и уведомление отправлено на {email}.",
+        statusDemoNote: "(Демо-режим: добавьте ключи EmailJS в коде для реальной отправки на Gmail.)",
+        badgeLocked: "Запечатано",
+        badgeUnlocked: "Готово к открытию",
+        btnOpen: "Открыть письмо",
+        btnDelete: "Удалить",
+        btnResend: "Отправить на Gmail",
+        opensOn: "Откроется:",
+        writtenOn: "Написано:",
+        footerText: "Письма хранятся локально в браузере. При наступлении даты открытия отправляется уведомление через EmailJS."
+      }
+    };
+
+    // =====================================================================
+    // STATE & LANGUAGE LOGIC
+    // =====================================================================
+    let currentLang = localStorage.getItem("tc_lang") || "en";
+    let activeModalLetter = null;
+
+    function t(key) {
+      return (translations[currentLang] && translations[currentLang][key]) || translations.en[key];
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("tc_lang", lang);
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+
+      renderCapsules();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    // =====================================================================
+    // STORAGE & DATE HELPERS
+    // =====================================================================
+    function getCapsules() {
+      try {
+        return JSON.parse(localStorage.getItem("tc_letters")) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCapsules(list) {
+      localStorage.setItem("tc_letters", JSON.stringify(list));
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split("T")[0];
+    }
+
+    // Set default date input minimum & value
+    const openDateInput = document.getElementById("openDate");
+    openDateInput.min = todayISO();
+    openDateInput.value = addDaysISO(30);
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        openDateInput.value = addDaysISO(parseInt(chip.dataset.days, 10));
+      });
+    });
+
+    // =====================================================================
+    // EMAIL NOTIFICATION (via EmailJS -> Gmail)
+    // =====================================================================
+    async function sendGmailNotification(letter) {
+      if (!isEmailConfigured || !window.emailjs) {
+        return false;
+      }
+
+      try {
+        await emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+          to_email: letter.email,
+          to_name: letter.name,
+          letter_title: letter.title,
+          letter_body: letter.body,
+          written_date: letter.createdAt,
+          open_date: letter.openDate
+        });
+        return true;
+      } catch (err) {
+        console.error("EmailJS error:", err);
+        return false;
+      }
+    }
+
+    function showStatus(message, type = "success") {
+      const el = document.getElementById("statusMsg");
+      el.textContent = message;
+      el.className = `status-msg ${type}`;
+    }
+
+    // Check for any letters that have unlocked today and haven't been emailed yet
+    async function checkDueLetters() {
+      const today = todayISO();
+      const capsules = getCapsules();
+      let updated = false;
+
+      for (const letter of capsules) {
+        if (letter.openDate <= today && !letter.notified) {
+          const sent = await sendGmailNotification(letter);
+          if (sent) {
+            letter.notified = true;
+            updated = true;
+            showStatus(t("statusEmailSent").replace("{email}", letter.email), "success");
+          }
+        }
+      }
+
+      if (updated) saveCapsules(capsules);
+    }
+
+    // =====================================================================
+    // FORM SUBMISSION
+    // =====================================================================
+    document.getElementById("letterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const letter = {
+        id: Date.now().toString(),
+        name: document.getElementById("senderName").value.trim(),
+        email: document.getElementById("recipientEmail").value.trim(),
+        title: document.getElementById("letterTitle").value.trim(),
+        body: document.getElementById("letterBody").value.trim(),
+        openDate: openDateInput.value,
+        createdAt: todayISO(),
+        notified: false
+      };
+
+      const capsules = getCapsules();
+      capsules.unshift(letter);
+      saveCapsules(capsules);
+
+      let msg = t("statusSealed")
+        .replace("{date}", letter.openDate)
+        .replace("{email}", letter.email);
+
+      if (!isEmailConfigured) {
+        msg += " " + t("statusDemoNote");
+      }
+
+      showStatus(msg, "success");
+      e.target.reset();
+      openDateInput.value = addDaysISO(30);
+
+      renderCapsules();
+      await checkDueLetters();
+    });
+
+    // =====================================================================
+    // RENDER SEALED CAPSULES
+    // =====================================================================
+    function renderCapsules() {
+      const listEl = document.getElementById("capsulesList");
+      const capsules = getCapsules();
+      const today = todayISO();
+
+      if (capsules.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${t("emptyState")}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      capsules.forEach(letter => {
+        const isUnlocked = letter.openDate <= today;
+        const item = document.createElement("div");
+        item.className = "capsule-item";
+
+        item.innerHTML = `
+          <div class="capsule-info">
+            <h3>${escapeHtml(letter.title)}</h3>
+            <div class="capsule-meta">
+              ${escapeHtml(letter.name)} &bull; ${escapeHtml(letter.email)} &bull;
+              ${t("opensOn")} <strong>${letter.openDate}</strong>
+            </div>
+          </div>
+          <div class="capsule-actions">
+            <span class="badge ${isUnlocked ? "unlocked" : "locked"}">
+              ${isUnlocked ? t("badgeUnlocked") : t("badgeLocked")}
+            </span>
+            ${isUnlocked ? `<button class="btn-small primary" data-open="${letter.id}">${t("btnOpen")}</button>` : ""}
+            <button class="btn-small" data-delete="${letter.id}">${t("btnDelete")}</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+
+      listEl.querySelectorAll("[data-open]").forEach(btn => {
+        btn.addEventListener("click", () => openLetterModal(btn.dataset.open));
+      });
+
+      listEl.querySelectorAll("[data-delete]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const filtered = getCapsules().filter(l => l.id !== btn.dataset.delete);
+          saveCapsules(filtered);
+          renderCapsules();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // =====================================================================
+    // MODAL LOGIC
+    // =====================================================================
+    const modal = document.getElementById("letterModal");
+
+    function openLetterModal(id) {
+      const letter = getCapsules().find(l => l.id === id);
+      if (!letter) return;
+      activeModalLetter = letter;
+      document.getElementById("modalTitle").textContent = letter.title;
+      document.getElementById("modalMeta").textContent =
+        `${t("writtenOn")} ${letter.createdAt} • ${t("opensOn")} ${letter.openDate} • ${letter.email}`;
+      document.getElementById("modalBody").textContent = letter.body;
+      modal.classList.add("open");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("btnSendAgain").addEventListener("click", async () => {
+      if (!activeModalLetter) return;
+      const sent = await sendGmailNotification(activeModalLetter);
+      if (sent) {
+        alert(t("statusEmailSent").replace("{email}", activeModalLetter.email));
+      } else {
+        alert(t("statusDemoNote"));
+      }
+    });
+
+    // Initialize
+    applyLanguage(currentLang);
+    checkDueLetters();
+  </script>
+</body>
+</html>
