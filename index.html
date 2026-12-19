@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
-  <!-- EmailJS SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -248,6 +246,11 @@
       background: var(--accent-hover);
     }
 
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
     .submit-btn:active {
       transform: scale(0.99);
     }
@@ -332,28 +335,6 @@
       color: var(--success-text);
     }
 
-    .capsule-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-small {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 0.82rem;
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .btn-small.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
     .empty-state {
       text-align: center;
       color: var(--muted);
@@ -361,59 +342,6 @@
       padding: 28px;
       border: 1px dashed var(--border);
       border-radius: 14px;
-    }
-
-    /* Modal for Opened Letter */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(31, 36, 33, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-content {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      max-width: 600px;
-      width: 100%;
-      padding: 36px 32px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
-      position: relative;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 18px;
-      border: none;
-      background: transparent;
-      font-size: 1.5rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .letter-paper {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.12rem;
-      line-height: 1.8;
-      white-space: pre-wrap;
-      margin: 20px 0;
-      padding: 20px;
-      background: #faf7f0;
-      border-left: 3px solid var(--gold);
-      border-radius: 6px;
     }
 
     footer {
@@ -471,6 +399,7 @@
           <label for="openDate" data-i18n="labelDate">Opening Date</label>
           <input type="date" id="openDate" required />
           <div class="quick-dates">
+            <button type="button" class="chip" data-days="0" data-i18n="qToday">Today (Test)</button>
             <button type="button" class="chip" data-days="1" data-i18n="q1Day">+1 Day</button>
             <button type="button" class="chip" data-days="30" data-i18n="q1Month">+1 Month</button>
             <button type="button" class="chip" data-days="180" data-i18n="q6Months">+6 Months</button>
@@ -478,7 +407,7 @@
           </div>
         </div>
 
-        <button type="submit" class="submit-btn" data-i18n="btnSeal">Seal & Schedule Letter</button>
+        <button type="submit" id="submitBtn" class="submit-btn" data-i18n="btnSeal">Seal & Schedule Letter</button>
         <div id="statusMsg" class="status-msg"></div>
       </form>
     </main>
@@ -489,42 +418,18 @@
     </section>
 
     <footer data-i18n="footerText">
-      Letters stay sealed locally in your browser. When an opening date arrives, a Gmail notification is triggered via EmailJS.
+      Letters are securely sealed on the server and automatically delivered via Gmail on the scheduled date.
     </footer>
-  </div>
-
-  <!-- Letter Reading Modal -->
-  <div id="letterModal" class="modal-overlay">
-    <div class="modal-content">
-      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
-      <h2 id="modalTitle" style="font-family: 'Playfair Display', serif;"></h2>
-      <p id="modalMeta" class="capsule-meta" style="margin-top: 4px;"></p>
-      <div id="modalBody" class="letter-paper"></div>
-      <button type="button" class="btn-small primary" id="btnSendAgain" data-i18n="btnResend">Send to Gmail</button>
-    </div>
   </div>
 
   <script>
     // =====================================================================
-    // EMAILJS CONFIGURATION (Replace with your own keys from emailjs.com)
+    // BACKEND API URL (Render)
     // =====================================================================
-    const EMAILJS_CONFIG = {
-      PUBLIC_KEY: "YOUR_PUBLIC_KEY",
-      SERVICE_ID: "YOUR_SERVICE_ID",
-      TEMPLATE_ID: "YOUR_TEMPLATE_ID"
-    };
-
-    const isEmailConfigured =
-      EMAILJS_CONFIG.PUBLIC_KEY !== "YOUR_PUBLIC_KEY" &&
-      EMAILJS_CONFIG.SERVICE_ID !== "YOUR_SERVICE_ID" &&
-      EMAILJS_CONFIG.TEMPLATE_ID !== "YOUR_TEMPLATE_ID";
-
-    if (isEmailConfigured && window.emailjs) {
-      emailjs.init({ publicKey: EMAILJS_CONFIG.PUBLIC_KEY });
-    }
+    const API_URL = "https://time-mail-2.onrender.com/api/letters";
 
     // =====================================================================
-    // TRANSLATIONS (Default: English 'en')
+    // TRANSLATIONS
     // =====================================================================
     const translations = {
       en: {
@@ -540,24 +445,21 @@
         labelBody: "Your Message",
         phBody: "Dear Future Me,\n\nI hope life is treating you kindly...",
         labelDate: "Opening Date",
+        qToday: "Today (Test)",
         q1Day: "+1 Day",
         q1Month: "+1 Month",
         q6Months: "+6 Months",
         q1Year: "+1 Year",
         btnSeal: "Seal & Schedule Letter",
+        btnSending: "Sending to server...",
         savedTitle: "Your Sealed Letters",
-        emptyState: "You haven't sealed any letters yet. Write your first one above!",
-        statusSealed: "Your letter has been sealed until {date}. We'll notify {email} when it opens!",
-        statusEmailSent: "A letter opened today and a Gmail notification was sent to {email}.",
-        statusDemoNote: "(Demo mode: Connect your EmailJS keys in the code to enable live Gmail sending.)",
+        emptyState: "No sealed letters on the server yet. Write your first one above!",
+        statusSealed: "Success! Your letter is sealed on the server until {date} for {email}.",
+        statusError: "Error: Could not connect to the server. Please try again.",
         badgeLocked: "Sealed",
-        badgeUnlocked: "Ready to Open",
-        btnOpen: "Open Letter",
-        btnDelete: "Delete",
-        btnResend: "Send Copy to Gmail",
+        badgeSent: "Sent via Gmail",
         opensOn: "Opens on",
-        writtenOn: "Written on",
-        footerText: "Letters stay sealed locally in your browser. When an opening date arrives, a Gmail notification is triggered via EmailJS."
+        footerText: "Letters are securely sealed on the server and automatically delivered via Gmail on the scheduled date."
       },
       az: {
         brand: "ZamanKapsulu",
@@ -572,24 +474,21 @@
         labelBody: "Mesajınız",
         phBody: "Əziz gələcək mən,\n\nÜmid edirəm hər şey yaxşıdır...",
         labelDate: "Açılma Tarixi",
+        qToday: "Bu gün (Test)",
         q1Day: "+1 Gün",
         q1Month: "+1 Ay",
         q6Months: "+6 Ay",
         q1Year: "+1 İl",
         btnSeal: "Məktubu Möhürlə və Planla",
+        btnSending: "Serverə göndərilir...",
         savedTitle: "Möhürlənmiş Məktublarınız",
-        emptyState: "Hələ heç bir məktub möhürləməmisiniz. İlk məktubunuzu yuxarıda yazın!",
-        statusSealed: "Məktubunuz {date} tarixinə qədər möhürləndi. Açıldıqda {email} ünvanına bildiriş göndəriləcək!",
-        statusEmailSent: "Bu gün bir məktub açıldı və {email} ünvanına Gmail bildirişi göndərildi.",
-        statusDemoNote: "(Demo rejimi: Real Gmail göndərmək üçün kodda EmailJS açarlarınızı əlavə edin.)",
+        emptyState: "Serverdə hələ heç bir məktub yoxdur. İlk məktubunuzu yuxarıda yazın!",
+        statusSealed: "Uğurlu! Məktubunuz serverdə {date} tarixinə qədər ({email} üçün) möhürləndi.",
+        statusError: "Xəta: Serverlə əlaqə yaradıla bilmədi. Yenidən cəhd edin.",
         badgeLocked: "Möhürlüdür",
-        badgeUnlocked: "Açılmağa Hazırdır",
-        btnOpen: "Məktubu Aç",
-        btnDelete: "Sil",
-        btnResend: "Gmail-ə Göndər",
+        badgeSent: "Gmail-ə Göndərildi",
         opensOn: "Açılma tarixi:",
-        writtenOn: "Yazılma tarixi:",
-        footerText: "Məktublar brauzerinizdə möhürlü saxlanılır. Açılma tarixi çatanda EmailJS ilə Gmail bildirişi göndərilir."
+        footerText: "Məktublar serverdə möhürlü saxlanılır və vaxtı çatanda avtomatik Gmail-ə göndərilir."
       },
       ru: {
         brand: "КапсулаВремени",
@@ -604,24 +503,21 @@
         labelBody: "Ваше сообщение",
         phBody: "Дорогой будущий я,\n\nНадеюсь, у тебя всё хорошо...",
         labelDate: "Дата открытия",
+        qToday: "Сегодня (Тест)",
         q1Day: "+1 день",
         q1Month: "+1 месяц",
         q6Months: "+6 месяцев",
         q1Year: "+1 год",
         btnSeal: "Запечатать и запланировать",
+        btnSending: "Отправка на сервер...",
         savedTitle: "Ваши запечатанные письма",
-        emptyState: "Вы ещё не запечатали ни одного письма. Напишите первое выше!",
-        statusSealed: "Ваше письмо запечатано до {date}. Мы уведомим {email}, когда оно откроется!",
-        statusEmailSent: "Сегодня открылось письмо, и уведомление отправлено на {email}.",
-        statusDemoNote: "(Демо-режим: добавьте ключи EmailJS в коде для реальной отправки на Gmail.)",
+        emptyState: "На сервере пока нет писем. Напишите первое выше!",
+        statusSealed: "Успешно! Ваше письмо запечатано на сервере до {date} для {email}.",
+        statusError: "Ошибка: не удалось подключиться к серверу. Попробуйте снова.",
         badgeLocked: "Запечатано",
-        badgeUnlocked: "Готово к открытию",
-        btnOpen: "Открыть письмо",
-        btnDelete: "Удалить",
-        btnResend: "Отправить на Gmail",
+        badgeSent: "Отправлено на Gmail",
         opensOn: "Откроется:",
-        writtenOn: "Написано:",
-        footerText: "Письма хранятся локально в браузере. При наступлении даты открытия отправляется уведомление через EmailJS."
+        footerText: "Письма хранятся на сервере и автоматически доставляются на Gmail в назначенную дату."
       }
     };
 
@@ -629,7 +525,6 @@
     // STATE & LANGUAGE LOGIC
     // =====================================================================
     let currentLang = localStorage.getItem("tc_lang") || "en";
-    let activeModalLetter = null;
 
     function t(key) {
       return (translations[currentLang] && translations[currentLang][key]) || translations.en[key];
@@ -652,7 +547,7 @@
         el.placeholder = t(el.dataset.i18nPlaceholder);
       });
 
-      renderCapsules();
+      loadCapsules();
     }
 
     document.querySelectorAll(".lang-btn").forEach(btn => {
@@ -660,20 +555,8 @@
     });
 
     // =====================================================================
-    // STORAGE & DATE HELPERS
+    // DATE HELPERS
     // =====================================================================
-    function getCapsules() {
-      try {
-        return JSON.parse(localStorage.getItem("tc_letters")) || [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCapsules(list) {
-      localStorage.setItem("tc_letters", JSON.stringify(list));
-    }
-
     function todayISO() {
       return new Date().toISOString().split("T")[0];
     }
@@ -684,10 +567,9 @@
       return d.toISOString().split("T")[0];
     }
 
-    // Set default date input minimum & value
     const openDateInput = document.getElementById("openDate");
     openDateInput.min = todayISO();
-    openDateInput.value = addDaysISO(30);
+    openDateInput.value = todayISO();
 
     document.querySelectorAll(".chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -695,184 +577,110 @@
       });
     });
 
-    // =====================================================================
-    // EMAIL NOTIFICATION (via EmailJS -> Gmail)
-    // =====================================================================
-    async function sendGmailNotification(letter) {
-      if (!isEmailConfigured || !window.emailjs) {
-        return false;
-      }
-
-      try {
-        await emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
-          to_email: letter.email,
-          to_name: letter.name,
-          letter_title: letter.title,
-          letter_body: letter.body,
-          written_date: letter.createdAt,
-          open_date: letter.openDate
-        });
-        return true;
-      } catch (err) {
-        console.error("EmailJS error:", err);
-        return false;
-      }
-    }
-
     function showStatus(message, type = "success") {
       const el = document.getElementById("statusMsg");
       el.textContent = message;
       el.className = `status-msg ${type}`;
     }
 
-    // Check for any letters that have unlocked today and haven't been emailed yet
-    async function checkDueLetters() {
-      const today = todayISO();
-      const capsules = getCapsules();
-      let updated = false;
-
-      for (const letter of capsules) {
-        if (letter.openDate <= today && !letter.notified) {
-          const sent = await sendGmailNotification(letter);
-          if (sent) {
-            letter.notified = true;
-            updated = true;
-            showStatus(t("statusEmailSent").replace("{email}", letter.email), "success");
-          }
-        }
-      }
-
-      if (updated) saveCapsules(capsules);
-    }
-
     // =====================================================================
-    // FORM SUBMISSION
+    // FORM SUBMISSION -> POST TO RENDER BACKEND
     // =====================================================================
     document.getElementById("letterForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = t("btnSending");
 
-      const letter = {
-        id: Date.now().toString(),
+      const payload = {
         name: document.getElementById("senderName").value.trim(),
         email: document.getElementById("recipientEmail").value.trim(),
         title: document.getElementById("letterTitle").value.trim(),
         body: document.getElementById("letterBody").value.trim(),
-        openDate: openDateInput.value,
-        createdAt: todayISO(),
-        notified: false
+        openDate: openDateInput.value
       };
 
-      const capsules = getCapsules();
-      capsules.unshift(letter);
-      saveCapsules(capsules);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
 
-      let msg = t("statusSealed")
-        .replace("{date}", letter.openDate)
-        .replace("{email}", letter.email);
+        const data = await res.json();
 
-      if (!isEmailConfigured) {
-        msg += " " + t("statusDemoNote");
+        if (!res.ok) {
+          throw new Error(data.error || t("statusError"));
+        }
+
+        const msg = t("statusSealed")
+          .replace("{date}", payload.openDate)
+          .replace("{email}", payload.email);
+
+        showStatus(msg, "success");
+        e.target.reset();
+        openDateInput.value = addDaysISO(30);
+        await loadCapsules();
+      } catch (err) {
+        console.error(err);
+        showStatus(err.message || t("statusError"), "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = t("btnSeal");
       }
-
-      showStatus(msg, "success");
-      e.target.reset();
-      openDateInput.value = addDaysISO(30);
-
-      renderCapsules();
-      await checkDueLetters();
     });
 
     // =====================================================================
-    // RENDER SEALED CAPSULES
+    // LOAD SEALED CAPSULES <- GET FROM RENDER BACKEND
     // =====================================================================
-    function renderCapsules() {
+    async function loadCapsules() {
       const listEl = document.getElementById("capsulesList");
-      const capsules = getCapsules();
-      const today = todayISO();
 
-      if (capsules.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">${t("emptyState")}</div>`;
-        return;
-      }
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("Failed to fetch");
+        const capsules = await res.json();
 
-      listEl.innerHTML = "";
-      capsules.forEach(letter => {
-        const isUnlocked = letter.openDate <= today;
-        const item = document.createElement("div");
-        item.className = "capsule-item";
+        if (!capsules.length) {
+          listEl.innerHTML = `<div class="empty-state">${t("emptyState")}</div>`;
+          return;
+        }
 
-        item.innerHTML = `
-          <div class="capsule-info">
-            <h3>${escapeHtml(letter.title)}</h3>
-            <div class="capsule-meta">
-              ${escapeHtml(letter.name)} &bull; ${escapeHtml(letter.email)} &bull;
-              ${t("opensOn")} <strong>${letter.openDate}</strong>
+        listEl.innerHTML = "";
+        capsules.forEach(letter => {
+          const item = document.createElement("div");
+          item.className = "capsule-item";
+
+          item.innerHTML = `
+            <div class="capsule-info">
+              <h3>${escapeHtml(letter.title)}</h3>
+              <div class="capsule-meta">
+                ${escapeHtml(letter.name)} &bull; ${escapeHtml(letter.email)} &bull;
+                ${t("opensOn")} <strong>${letter.openDate}</strong>
+              </div>
             </div>
-          </div>
-          <div class="capsule-actions">
-            <span class="badge ${isUnlocked ? "unlocked" : "locked"}">
-              ${isUnlocked ? t("badgeUnlocked") : t("badgeLocked")}
-            </span>
-            ${isUnlocked ? `<button class="btn-small primary" data-open="${letter.id}">${t("btnOpen")}</button>` : ""}
-            <button class="btn-small" data-delete="${letter.id}">${t("btnDelete")}</button>
-          </div>
-        `;
-        listEl.appendChild(item);
-      });
-
-      listEl.querySelectorAll("[data-open]").forEach(btn => {
-        btn.addEventListener("click", () => openLetterModal(btn.dataset.open));
-      });
-
-      listEl.querySelectorAll("[data-delete]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const filtered = getCapsules().filter(l => l.id !== btn.dataset.delete);
-          saveCapsules(filtered);
-          renderCapsules();
+            <div class="capsule-actions">
+              <span class="badge ${letter.sent ? "unlocked" : "locked"}">
+                ${letter.sent ? t("badgeSent") : t("badgeLocked")}
+              </span>
+            </div>
+          `;
+          listEl.appendChild(item);
         });
-      });
+      } catch (err) {
+        console.error("Load error:", err);
+        listEl.innerHTML = `<div class="empty-state">${t("statusError")}</div>`;
+      }
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
+      return String(str).replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
 
-    // =====================================================================
-    // MODAL LOGIC
-    // =====================================================================
-    const modal = document.getElementById("letterModal");
-
-    function openLetterModal(id) {
-      const letter = getCapsules().find(l => l.id === id);
-      if (!letter) return;
-      activeModalLetter = letter;
-      document.getElementById("modalTitle").textContent = letter.title;
-      document.getElementById("modalMeta").textContent =
-        `${t("writtenOn")} ${letter.createdAt} • ${t("opensOn")} ${letter.openDate} • ${letter.email}`;
-      document.getElementById("modalBody").textContent = letter.body;
-      modal.classList.add("open");
-    }
-
-    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.classList.remove("open");
-    });
-
-    document.getElementById("btnSendAgain").addEventListener("click", async () => {
-      if (!activeModalLetter) return;
-      const sent = await sendGmailNotification(activeModalLetter);
-      if (sent) {
-        alert(t("statusEmailSent").replace("{email}", activeModalLetter.email));
-      } else {
-        alert(t("statusDemoNote"));
-      }
-    });
-
     // Initialize
     applyLanguage(currentLang);
-    checkDueLetters();
   </script>
 </body>
 </html>
